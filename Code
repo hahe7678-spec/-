@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한영고 에브리타임</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f6fa;
+ color:#222;
+}
+header{
+ background:#243b67;
+ color:white;
+ padding:18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+header h2{margin:0;font-size:21px}
+button{
+ border:0;
+ padding:10px 15px;
+ border-radius:8px;
+ cursor:pointer;
+}
+.primary{background:#345d9d;color:white}
+.container{
+ max-width:900px;
+ margin:25px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ border-radius:13px;
+ padding:20px;
+ margin-bottom:15px;
+ box-shadow:0 2px 8px #00000008;
+}
+input,textarea,select{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border:1px solid #ddd;
+ border-radius:8px;
+}
+textarea{resize:vertical}
+.hidden{display:none!important}
+nav{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-bottom:18px;
+}
+nav button{
+ background:white;
+ color:#243b67;
+ border:1px solid #ddd;
+}
+nav button.active{
+ background:#243b67;
+ color:white;
+}
+.post{
+ background:white;
+ padding:18px;
+ border-radius:12px;
+ margin-bottom:12px;
+}
+.post small{color:#888}
+.post h3{margin:10px 0}
+.post p{white-space:pre-wrap}
+.tag{
+ color:#345d9d;
+ font-size:12px;
+ font-weight:bold;
+}
+.auth{
+ max-width:400px;
+ margin:70px auto;
+}
+.auth h1{text-align:center;color:#243b67}
+.actions{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+}
+.comment{
+ background:#f4f6fa;
+ padding:10px;
+ border-radius:8px;
+ margin-top:8px;
+}
+table{
+ width:100%;
+ border-collapse:collapse;
+ background:white;
+}
+td,th{
+ border:1px solid #ddd;
+ padding:12px 5px;
+ text-align:center;
+ font-size:13px;
+}
+th{background:#edf2f9}
+.bottom{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ background:white;
+ border-top:1px solid #ddd;
+ display:flex;
+ justify-content:space-around;
+ padding:12px 0;
+}
+.bottom button{
+ background:white;
+ color:#243b67;
+}
+.page{padding-bottom:80px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>한영고 에브리타임</h2>
+<button onclick="logout()" id="logoutBtn" class="hidden">로그아웃</button>
+</header>
+
+<!-- 로그인 -->
+<section id="loginPage" class="auth card">
+<h1>한영고 에브리타임</h1>
+<p style="text-align:center;color:#888">한영고 학생들을 위한 커뮤니티</p>
+<h3>로그인</h3>
+<input id="loginId" placeholder="아이디">
+<input id="loginPw" type="password" placeholder="비밀번호">
+<button class="primary" style="width:100%" onclick="login()">로그인</button>
+<p style="text-align:center">
+계정이 없나요?
+<a href="#" onclick="showSignup()">회원가입</a>
+</p>
+</section>
+
+<!-- 회원가입 -->
+<section id="signupPage" class="auth card hidden">
+<h1>회원가입</h1>
+<input id="newId" placeholder="아이디">
+<input id="newNick" placeholder="닉네임">
+<input id="newPw" type="password" placeholder="비밀번호">
+<button class="primary" style="width:100%" onclick="signup()">가입하기</button>
+<p style="text-align:center">
+<a href="#" onclick="showLogin()">로그인으로 돌아가기</a>
+</p>
+</section>
+
+<!-- 메인 -->
+<main id="mainPage" class="container page hidden">
+
+<div class="card">
+<h2 id="welcome">안녕하세요!</h2>
+<p>한영고 학생들을 위한 학교생활 커뮤니티</p>
+<p>📚 시험 정보 · 수행평가 · 시간표 · 자유게시판</p>
+</div>
+
+<nav>
+<button class="active" onclick="openTab('home',this)">홈</button>
+<button onclick="openTab('board',this)">게시판</button>
+<button onclick="openTab('schedule',this)">시간표</button>
+<button onclick="openTab('exam',this)">시험·수행평가</button>
+<button onclick="openTab('meal',this)">급식</button>
+<button onclick="openTab('profile',this)">마이페이지</button>
+</nav>
+
+<!-- 홈 -->
+<section id="home" class="tab">
+<div class="card">
+<h3>📢 한영고 커뮤니티</h3>
+<p>학교생활에 필요한 정보를 자유롭게 공유해 보세요.</p>
+<button class="primary" onclick="openTab('write')">글 작성하기</button>
+</div>
+<h3>🔥 최신 게시글</h3>
+<div id="homePosts"></div>
+</section>
+
+<!-- 게시판 -->
+<section id="board" class="tab hidden">
+<div class="card">
+<h2>💬 자유게시판</h2>
+<p>한영고 학생들과 자유롭게 소통하세요.</p>
+<button class="primary" onclick="openTab('write')">＋ 글쓰기</button>
+</div>
+<div id="boardPosts"></div>
+</section>
+
+<!-- 글쓰기 -->
+<section id="write" class="tab hidden">
+<div class="card">
+<h2>✏️ 게시글 작성</h2>
+<select id="category">
+<option>자유게시판</option>
+<option>질문게시판</option>
+<option>시험정보</option>
+<option>수행평가</option>
+<option>학교생활</option>
+</select>
+<input id="postTitle" placeholder="제목">
+<textarea id="postContent" rows="6" placeholder="내용을 입력하세요"></textarea>
+<label>
+<input type="checkbox" id="anonymous" style="width:auto">
+익명으로 작성하기
+</label>
+<button class="primary" onclick="writePost()">등록하기</button>
+</div>
+</section>
+
+<!-- 시간표 -->
+<section id="schedule" class="tab hidden">
+<div class="card">
+<h2>📅 시간표</h2>
+<p>나의 주간 시간표</p>
+<div style="overflow-x:auto">
+<table>
+<tr>
+<th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th>
+</tr>
+<tr><td>1</td><td contenteditable="true">국어</td><td contenteditable="true">영어</td><td contenteditable="true">수학</td><td contenteditable="true">과학</td><td contenteditable="true">사회</td></tr>
+<tr><td>2</td><td contenteditable="true">수학</td><td contenteditable="true">국어</td><td contenteditable="true">영어</td><td contenteditable="true">사회</td><td contenteditable="true">과학</td></tr>
+<tr><td>3</td><td contenteditable="true">영어</td><td contenteditable="true">과학</td><td contenteditable="true">사회</td><td contenteditable="true">국어</td><td contenteditable="true">수학</td></tr>
+<tr><td>4</td><td contenteditable="true">사회</td><td contenteditable="true">수학</td><td contenteditable="true">국어</td><td contenteditable="true">영어</td><td contenteditable="true">체육</td></tr>
+<tr><td>5</td><td contenteditable="true">과학</td><td contenteditable="true">사회</td><td contenteditable="true">체육</td><td contenteditable="true">수학</td><td contenteditable="true">영어</td></tr>
+</table>
+</div>
+<p style="color:#888;font-size:12px">※ 시간표는 예시이며 칸을 눌러 수정할 수 있습니다.</p>
+</div>
+</section>
+
+<!-- 시험 및 수행평가 -->
+<section id="exam" class="tab hidden">
+<div class="card">
+<h2>📝 시험 및 수행평가</h2>
+<input id="eventTitle" placeholder="과목 및 일정 제목">
+<input id="eventDate" type="date">
+<select id="eventType">
+<option>시험</option>
+<option>수행평가</option>
+<option>과제</option>
+</select>
+<button class="primary" onclick="addEvent()">일정 추가</button>
+</div>
+<div id="eventList"></div>
+</section>
+
+<!-- 급식 -->
+<section id="meal" class="tab hidden">
+<div class="card">
+<h2>🍚 오늘의 급식</h2>
+<p>학교 급식 정보를 확인하는 공간입니다.</p>
+<p>급식 정보는 공식 학교 자료를 연결해야 표시됩니다.</p>
+</div>
+</section>
+
+<!-- 마이페이지 -->
+<section id="profile" class="tab hidden">
+<div class="card">
+<h2>👤 마이페이지</h2>
+<p id="myNickname"></p>
+<h3>내가 작성한 게시글</h3>
+<div id="myPosts"></div>
+</div>
+</section>
+
+</main>
+
+<footer id="bottomNav" class="bottom hidden">
+<button onclick="openTab('home')">🏠<br>홈</button>
+<button onclick="openTab('board')">💬<br>게시판</button>
+<button onclick="openTab('write')">✏️<br>글쓰기</button>
+<button onclick="openTab('schedule')">📅<br>시간표</button>
+<button onclick="openTab('profile')">👤<br>마이</button>
+</footer>
+
+<script>
+let users = JSON.parse(localStorage.getItem("hy_users") || "[]");
+let posts = JSON.parse(localStorage.getItem("hy_posts") || "[]");
+let events = JSON.parse(localStorage.getItem("hy_events") || "[]");
+let currentUser = localStorage.getItem("hy_currentUser");
+
+function save(){
+ localStorage.setItem("hy_users",JSON.stringify(users));
+ localStorage.setItem("hy_posts",JSON.stringify(posts));
+ localStorage.setItem("hy_events",JSON.stringify(events));
+}
+
+function showSignup(){
+ loginPage.classList.add("hidden");
+ signupPage.classList.remove("hidden");
+}
+function showLogin(){
+ signupPage.classList.add("hidden");
+ loginPage.classList.remove("hidden");
+}
+
+function signup(){
+ let id=newId.value.trim();
+ let nick=newNick.value.trim();
+ let pw=newPw.value;
+
+ if(!id||!nick||!pw){
+  alert("모든 항목을 입력해 주세요.");
+  return;
+ }
+ if(users.some(u=>u.id===id)){
+  alert("이미 사용 중인 아이디입니다.");
+  return;
+ }
+ if(pw.length<8){
+  alert("비밀번호는 8자 이상으로 설정해 주세요.");
+  return;
+ }
+ users.push({id,nick,pw});
+ save();
+ alert("회원가입이 완료되었습니다.");
+ showLogin();
+}
+
+function login(){
+ let id=loginId.value.trim();
+ let pw=loginPw.value;
+ let user=users.find(u=>u.id===id&&u.pw===pw);
+
+ if(!user){
+  alert("아이디 또는 비밀번호를 확인해 주세요.");
+  return;
+ }
+ currentUser=id;
+ localStorage.setItem("hy_currentUser",id);
+ showMain();
+}
+
+function showMain(){
+ loginPage.classList.add("hidden");
+ signupPage.classList.add("hidden");
+ mainPage.classList.remove("hidden");
+ bottomNav.classList.remove("hidden");
+ logoutBtn.classList.remove("hidden");
+
+ let user=users.find(u=>u.id===currentUser);
+ welcome.textContent="안녕하세요, "+user.nick+"님!";
+ myNickname.textContent="닉네임: "+user.nick;
+ renderPosts();
+ renderEvents();
+}
+
+function logout(){
+ currentUser=null;
+ localStorage.removeItem("hy_currentUser");
+ mainPage.classList.add("hidden");
+ bottomNav.classList.add("hidden");
+ logoutBtn.classList.add("hidden");
+ showLogin();
+}
+
+function openTab(name,btn){
+ document.querySelectorAll(".tab").forEach(t=>t.classList.add("hidden"));
+ document.getElementById(name).classList.remove("hidden");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+
+ if(name==="profile")renderMyPosts();
+ if(name==="board")renderPosts();
+}
+
+function writePost(){
+ let category=document.getElementById("category").value;
+ let title=postTitle.value.trim();
+ let content=postContent.value.trim();
+ let anon=anonymous.checked;
+
+ if(!title||!content){
+  alert("제목과 내용을 입력해 주세요.");
+  return;
+ }
+
+ posts.unshift({
+  id:Date.now(),
+  user:currentUser,
+  category,
+  title,
+  content,
+  anon,
+  likes:[],
+  comments:[],
+  date:new Date().toLocaleString()
+ });
+
+ save();
+ postTitle.value="";
+ postContent.value="";
+ anonymous.checked=false;
+ alert("게시글이 등록되었습니다.");
+ openTab("board");
+ renderPosts();
+}
+
+function renderPosts(){
+ let html=posts.map(p=>{
+  let user=users.find(u=>u.id===p.user);
+  let nickname=p.anon?"익명":(user?user.nick:"알 수 없음");
+  return `
+  <article class="post">
+   <span class="tag">${escapeHTML(p.category)}</span>
+   <small> ${escapeHTML(nickname)} · ${escapeHTML(p.date)}</small>
+   <h3>${escapeHTML(p.title)}</h3>
+   <p>${escapeHTML(p.content)}</p>
+   <div class="actions">
+    <button onclick="likePost(${p.id})">♡ ${p.likes.length}</button>
+    <button onclick="commentPost(${p.id})">댓글 ${p.comments.length}</button>
+   </div>
+   <div id="comments-${p.id}">
+    ${p.comments.map(c=>`<div class="comment"><b>${escapeHTML(c.nick)}</b><p>${escapeHTML(c.text)}</p></div>`).join("")}
+   </div>
+  </article>`;
+ }).join("");
+
+ let empty='<div class="card">아직 게시글이 없습니다.</div>';
+ boardPosts.innerHTML=html||empty;
+ homePosts.innerHTML=html||empty;
+}
+
+function likePost(id){
+ let p=posts.find(p=>p.id===id);
+ if(!p)return;
+ let index=p.likes.indexOf(currentUser);
+ if(index>=0)p.likes.splice(index,1);
+ else p.likes.push(currentUser);
+ save();
+ renderPosts();
+}
+
+function commentPost(id){
+ let text=prompt("댓글을 입력하세요.");
+ if(!text||!text.trim())return;
+ let user=users.find(u=>u.id===currentUser);
+ let p=posts.find(p=>p.id===id);
+ p.comments.push({nick:user.nick,text:text.trim()});
+ save();
+ renderPosts();
+}
+
+function renderMyPosts(){
+ let mine=posts.filter(p=>p.user===currentUser);
+ myPosts.innerHTML=mine.map(p=>`
+ <div class="post">
+ <span class="tag">${escapeHTML(p.category)}</span>
+ <h3>${escapeHTML(p.title)}</h3>
+ <p>${escapeHTML(p.content)}</p>
+ </div>`).join("")||"<p>작성한 글이 없습니다.</p>";
+}
+
+function addEvent(){
+ let title=eventTitle.value.trim();
+ let date=eventDate.value;
+ let type=eventType.value;
+ if(!title||!date){
+  alert("일정과 날짜를 입력해 주세요.");
+  return;
+ }
+ events.push({title,date,type});
+ events.sort((a,b)=>a.date.localeCompare(b.date));
+ save();
+ eventTitle.value="";
+ renderEvents();
+}
+
+function renderEvents(){
+ eventList.innerHTML=events.map((e,i)=>`
+ <div class="card">
+ <b>${escapeHTML(e.title)}</b>
+ <p>${escapeHTML(e.type)} · ${escapeHTML(e.date)}</p>
+ <button onclick="deleteEvent(${i})">삭제</button>
+ </div>`).join("")||"<div class='card'>등록된 일정이 없습니다.</div>";
+}
+
+function deleteEvent(i){
+ if(confirm("이 일정을 삭제할까요?")){
+  events.splice(i,1);
+  save();
+  renderEvents();
+ }
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+if(currentUser&&users.some(u=>u.id===currentUser)){
+ showMain();
+}else{
+ currentUser=null;
+ localStorage.removeItem("hy_currentUser");
+}
+</script>
+</body>
+</html>
